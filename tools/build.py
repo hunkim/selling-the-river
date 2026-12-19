@@ -1,0 +1,51 @@
+import re, sys, html, markdown
+import glob
+files=sorted(glob.glob("manuscript/*.md"))
+md=markdown.Markdown(extensions=['tables'])
+def clean(t):
+    t=re.sub(r'\n---\s*\n+#{2,3} 집필 메모.*','',t,flags=re.S)
+    t=re.sub(r'^\*?초고 v[^\n]*\n','',t,flags=re.M)
+    t=t.replace('\\~','~')
+    return t.strip()+'\n'
+parts=[];toc=[];body=[];chap_i=0;cur_part=None
+def sectionize(h):
+    # wrap pattern card and questions
+    segs=re.split(r'(?=<h3>)',h)
+    out=[]
+    for s in segs:
+        if s.startswith('<h3>패턴 카드'):
+            s='<aside class="card">'+s.replace('<h3>패턴 카드: ','<h3><span>패턴 카드</span>')+'</aside>'
+        elif s.startswith('<h3>독자에게'):
+            s='<aside class="qs">'+s+'</aside>'
+        out.append(s)
+    return ''.join(out)
+for f in files:
+    t=clean(open(f,encoding='utf-8').read())
+    m=re.match(r'# (제(\d)부) (.+)\n',t)
+    if m:
+        t=t[m.end():]
+        if m.group(1)!=cur_part:
+            cur_part=m.group(1)
+            pid='part-'+m.group(2)
+            body.append(f'<section class="part" id="{pid}"><p class="pn">{m.group(1)}</p><h1>{html.escape(m.group(3))}</h1></section>')
+            toc.append(('part',pid,m.group(1),m.group(3)))
+        cm=re.match(r'\s*## (\d+)장 (.+)\n',t); t=t[cm.end():]
+        num,title=cm.group(1),cm.group(2); cid='ch-'+num
+        toc.append(('ch',cid,num+'장',title))
+        head=f'<header class="ch-h"><p class="cn">{num}장</p><h2>{html.escape(title)}</h2></header>'
+    else:
+        hm=re.match(r'# (\S+) — (.+)\n',t); t=t[hm.end():]
+        cid='prologue' if '프롤' in hm.group(1) else 'epilogue'
+        toc.append(('ch',cid,hm.group(1),hm.group(2)))
+        head=f'<header class="ch-h"><p class="cn">{hm.group(1)}</p><h2>{html.escape(hm.group(2))}</h2></header>'
+    md.reset(); h=md.convert(t)
+    h=h.replace('<table>','<div class="scroll"><table class="stack">').replace('</table>','</table></div>')
+    body.append(f'<article class="chapter" id="{cid}">{head}<div class="txt">{sectionize(h)}</div></article>')
+tochtml=''
+for k,i,a,b in toc:
+    if k=='part': tochtml+=f'<li class="tp"><a href="#{i}"><b>{a}</b> {html.escape(b)}</a></li>'
+    else: tochtml+=f'<li><a href="#{i}"><span>{a}</span>{html.escape(b)}</a></li>'
+tpl=open("tools/template.html",encoding='utf-8').read()
+out=tpl.replace('%%TOC%%',tochtml).replace('%%BODY%%','\n'.join(body))
+open('index.html','w',encoding='utf-8').write(out)
+print(len(out), len(toc))
