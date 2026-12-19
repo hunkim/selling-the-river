@@ -1,5 +1,7 @@
 import re, sys, html, markdown
 import glob
+sys.dont_write_bytecode = True
+from graphics import graphic
 files=sorted(glob.glob("manuscript/*.md"))
 md=markdown.Markdown(extensions=['tables'])
 def clean(t):
@@ -42,6 +44,8 @@ for f in files:
         toc.append(('ch',cid,hm.group(1),hm.group(2)))
         head=f'<header class="ch-h"><p class="cn">{hm.group(1)}</p><h2>{html.escape(hm.group(2))}</h2></header>'
     md.reset(); h=md.convert(t)
+    if '<!-- graphic -->' in h:
+        h=h.replace('<!-- graphic -->',graphic(int(f.split('/')[-1][:2])))
     h=h.replace('<table>','<div class="scroll"><table class="stack">').replace('</table>','</table></div>')
     body.append(f'<article class="chapter" id="{cid}">{head}<div class="txt">{sectionize(h)}</div></article>')
 tochtml=''
@@ -49,6 +53,8 @@ for k,i,a,b in toc:
     if k=='part': tochtml+=f'<li class="tp"><a href="#{i}"><b>{a}</b> {html.escape(b)}</a></li>'
     else: tochtml+=f'<li><a href="#{i}"><span>{a}</span>{html.escape(b)}</a></li>'
 tpl=open("tools/template.html",encoding='utf-8').read()
+tpl=tpl.replace("%%GRAPHICS_CSS%%",open("tools/graphics.css",encoding="utf-8").read())
+tpl=tpl.replace("%%GRAPHICS_JS%%",open("tools/graphics.js",encoding="utf-8").read())
 notes=open("tools/notes.html",encoding="utf-8").read()
 notes=notes.replace("%%COMMENTS%%",open("tools/comments.js",encoding="utf-8").read())
 notes=notes.replace("%%SELECTION%%",open("tools/selection.js",encoding="utf-8").read())
