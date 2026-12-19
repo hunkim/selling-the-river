@@ -24,9 +24,9 @@
 
 ## 출간 전 공개 댓글
 
-읽기 화면에서 ‘댓글 쓰기’를 누른 뒤 문단, 삽화, 계산표 또는 장 제목을 선택합니다. 공개 등록한 댓글은 ‘댓글 보기’에서 읽거나 내보낼 수 있습니다. 사이트 데이터를 지우거나 다른 브라우저로 옮기면 작성자 수정 권한이 사라집니다. 본문이 바뀌어도 등록 당시 인용은 남습니다.
+문장을 드래그하거나 길게 눌러 선택하면 ‘댓글 달기’가 나타납니다. 선택한 상태에서 Ctrl+Alt+M 또는 ⌘+Option+M을 눌러도 됩니다. 삽화는 그림을 누르세요. 공개 등록한 댓글은 ‘댓글 보기’에서 읽거나 내보낼 수 있습니다. 사이트 데이터를 지우거나 다른 브라우저로 옮기면 작성자 수정 권한이 사라집니다. 본문이 바뀌어도 등록 당시 인용은 남습니다.
 
-- UI와 저장소 연결은 각각 tools/notes.html, tools/comments.js에서 수정하고 python3 tools/build.py로 반영합니다.
+- UI, 문장 선택, 저장소 연결은 각각 tools/notes.html, tools/selection.js, tools/comments.js에서 수정하고 python3 tools/build.py로 반영합니다.
 - 댓글은 GitHub 저장소와 분리된 Firestore에 저장합니다. 공개 문서는 notes에, 작성자 확인용 키는 읽기가 금지된 keys에 보관합니다. 댓글을 삭제하면 공개 문서는 삭제되고 재사용 방지용 키 문서는 남습니다.
 - 운영자는 Firebase 콘솔에서 notes 문서를 검토하고 부적절한 댓글을 삭제할 수 있습니다. 익명 등록이며 자동 스팸 필터가 없으므로 사용량과 게시물을 확인해 주세요.
 - 규칙을 변경했다면 comments 폴더에서 firebase deploy --only firestore:rules --project selling-river-notes 명령으로 배포합니다.

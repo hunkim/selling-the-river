@@ -51,6 +51,7 @@ for k,i,a,b in toc:
 tpl=open("tools/template.html",encoding='utf-8').read()
 notes=open("tools/notes.html",encoding="utf-8").read()
 notes=notes.replace("%%COMMENTS%%",open("tools/comments.js",encoding="utf-8").read())
+notes=notes.replace("%%SELECTION%%",open("tools/selection.js",encoding="utf-8").read())
 out=tpl.replace("%%NOTES%%",notes).replace('%%TOC%%',tochtml).replace('%%BODY%%','\n'.join(body))
 open('index.html','w',encoding='utf-8').write(out)
 print(len(out), len(toc))
