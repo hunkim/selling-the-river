@@ -10,6 +10,7 @@ def clean(t):
 parts=[];toc=[];body=[];chap_i=0;cur_part=None
 def sectionize(h):
     # wrap pattern card and questions
+    h, _, bridge = h.partition('<!-- next-chapter -->')
     segs=re.split(r'(?=<h3>)',h)
     out=[]
     for s in segs:
@@ -18,6 +19,8 @@ def sectionize(h):
         elif s.startswith('<h3>독자에게'):
             s='<aside class="qs">'+s+'</aside>'
         out.append(s)
+    if bridge:
+        out.append('<footer class="bridge">'+bridge+'</footer>')
     return ''.join(out)
 for f in files:
     t=clean(open(f,encoding='utf-8').read())
