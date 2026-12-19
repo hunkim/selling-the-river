@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function validId(id) { return id.matches('^[a-f0-9]{32}$'); }
+    function proof(id) {
+      return getAfter(/databases/$(db)/documents/keys/$(id)).data.touched == request.time;
+    }
+    function validNote() {
+      let n = request.resource.data;
+      return n.keys().hasOnly(['chapter','pos','quote','body','updated'])
+        && n.chapter is string && n.chapter.matches('^(prologue|epilogue|ch-([1-9]|1[0-9]|2[0-4]))$')
+        && n.pos is int && n.pos >= 0 && n.pos < 1000
+        && n.body is string && n.body.size() > 0 && n.body.size() <= 1500
+        && n.quote is string && n.quote.size() > 0 && n.quote.size() <= 3000
+        && n.updated == request.time;
+    }
+    match /notes/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 200;
+      allow create: if validId(id) && validNote() && proof(id);
+      allow update: if validNote() && proof(id)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['body','updated']);
+      allow delete: if proof(id);
+    }
+    // The browser must supply the original secret for every change, even deletion.
+    // This collection has no read or list permissions.
+    match /keys/{id} {
+      function validKey(){
+        let k = request.resource.data;
+        return validId(id) && k.keys().hasOnly(['secret','touched'])
+          && k.secret is string && k.secret.matches('^[a-f0-9]{64}$')
+          && k.touched == request.time;
+      }
+      allow create: if validKey() && existsAfter(/databases/$(db)/documents/notes/$(id));
+      allow update: if validKey() && request.resource.data.secret == resource.data.secret;
+    }
+  }
+}

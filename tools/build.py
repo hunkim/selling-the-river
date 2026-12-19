@@ -49,6 +49,8 @@ for k,i,a,b in toc:
     if k=='part': tochtml+=f'<li class="tp"><a href="#{i}"><b>{a}</b> {html.escape(b)}</a></li>'
     else: tochtml+=f'<li><a href="#{i}"><span>{a}</span>{html.escape(b)}</a></li>'
 tpl=open("tools/template.html",encoding='utf-8').read()
-out=tpl.replace('%%TOC%%',tochtml).replace('%%BODY%%','\n'.join(body))
+notes=open("tools/notes.html",encoding="utf-8").read()
+notes=notes.replace("%%COMMENTS%%",open("tools/comments.js",encoding="utf-8").read())
+out=tpl.replace("%%NOTES%%",notes).replace('%%TOC%%',tochtml).replace('%%BODY%%','\n'.join(body))
 open('index.html','w',encoding='utf-8').write(out)
 print(len(out), len(toc))

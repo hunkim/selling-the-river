@@ -20,7 +20,7 @@ pre,.scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:7.5em!important;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;font-weight:600;color:var(--soft)}.stack td:empty{display:none}}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>document.addEventListener('DOMContentLoaded',()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}})</script>
 </head>
 <body>
 
@@ -32,7 +32,7 @@ pre,.scroll{overflow-x:auto}
 .bar button:focus-visible,.drawer a:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
 .prog{position:absolute;left:0;bottom:-1px;height:3px;background:var(--seal);width:0}
 </style>
-<div class="bar" id="bar"><button id="tocb" aria-label="차례 열기">차례</button><span class="t" id="cur">대동강 물을 판 사람들</span><button id="fm" aria-label="글자 작게">가−</button><button id="fp" aria-label="글자 크게">가+</button><div class="prog" id="prog"></div></div>
+<div class="bar" id="bar"><button id="tocb" aria-label="차례 열기">차례</button><span class="t" id="cur">대동강 물을 판 사람들</span><button id="review" aria-pressed="false">댓글 쓰기</button><button id="inbox">댓글 보기</button><button id="fm" aria-label="글자 작게">가−</button><button id="fp" aria-label="글자 크게">가+</button><div class="prog" id="prog"></div></div>
 
 <style>
 .cover{min-height:100svh;background:var(--river);color:#f3f6f4;display:grid;grid-template-rows:1fr auto;position:relative;overflow:hidden}
@@ -52,7 +52,7 @@ pre,.scroll{overflow-x:auto}
     <h1>대동강 물을<br>판 사람들</h1>
     <p class="sub">무엇에 값을 매겼고,<br>돈을 어떻게 받았나</p>
     <p class="en">Selling the River — Five Thousand Years of Technology and Ingenious Business Models</p>
-    <span class="seal">삽화본 · 2026.12</span>
+    <span class="seal">출간 전 초고 · 2026.12</span>
   </div>
   <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <g fill="none" stroke="#9fd3cf" stroke-width="2" opacity=".55">
@@ -186,5 +186,6 @@ const tick=()=>{const y=scrollY,h=document.documentElement.scrollHeight-innerHei
 addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);tick();
 }
 </script>
+%%NOTES%%
 </body>
 </html>

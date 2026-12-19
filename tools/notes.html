@@ -1,0 +1,187 @@
+<style>
+#bar{transform:none}
+#bar button{white-space:nowrap;flex:none}
+#bar #review[aria-pressed=true],#notes .primary{background:#12535a;color:white;border-color:#12535a}
+#reviewHint{position:fixed;z-index:21;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;padding:10px 16px;background:#123f46;color:white;border-radius:20px;font:14px/1.5 sans-serif;pointer-events:none;text-align:center}
+.reviewing [data-noteable]{cursor:crosshair}
+.reviewing [data-noteable]:is(:hover,:focus-visible),.hasNote,.jumpNote{outline:2px solid #d7773c;outline-offset:4px;border-radius:3px}
+.hasNote{outline:0;box-shadow:-4px 0 #de7138;cursor:pointer}
+.reviewing [data-noteable]{box-shadow:-2px 0 #80aaa9}
+.reviewing .hasNote{box-shadow:-5px 0 #de7138}
+#notes{width:min(560px,94vw);max-height:86dvh;padding:0 21px 22px;color:var(--ink);background:var(--bg);border:none;border-radius:16px;font:16px/1.55 "Noto Sans KR",sans-serif;overflow-wrap:anywhere;overscroll-behavior:contain}
+#notes::backdrop{background:#0a212887}
+body:has(#notes[open]){overflow:hidden}
+#notes header,#notes .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#notes header{position:sticky;top:0;background:var(--bg);padding:14px 0 8px;justify-content:space-between}
+#notes h2{font-size:20px;margin:0}
+#notes button{font:600 14px/1.3 sans-serif;color:inherit;cursor:pointer;border-radius:8px;background:var(--bg);border:1px solid var(--line);padding:9px 13px;min-height:42px}
+#notes p{margin:10px 0;white-space:pre-wrap}
+#notes small,#notes blockquote{font-size:14px;color:var(--soft)}
+#notes blockquote{background:var(--river2);margin:12px 0;padding:10px 14px;max-height:9em;overflow:auto;border-radius:6px}
+#notes section{padding:16px 0;border-top:1px solid var(--line);margin-top:16px}
+#notes textarea{display:block;background:var(--bg);color:inherit;border:1px solid var(--soft);border-radius:8px;padding:12px;width:100%;font:16px/1.6 sans-serif;min-height:132px;margin:10px 0;resize:vertical}
+#notes .danger{color:light-dark(#ac341d,#ffad98)}
+#notes [role=status]{color:var(--soft);font-size:14px}
+@media(max-width:540px){#bar{padding:0 6px;gap:4px}#bar button{padding:0 7px;min-width:34px;font-size:13px}#bar .t{font-size:12px}}
+@media print{#bar,#reviewHint,#notes{display:none}.hasNote,.reviewing [data-noteable]{box-shadow:none}}
+</style>
+<div hidden id="reviewHint" role="status">댓글을 남길 문단이나 그림을 누르세요.</div>
+<dialog id="notes" aria-labelledby="noteTitle">
+<header><h2 id="noteTitle">공개 댓글</h2><button type="button" id="noteClose">닫기</button></header>
+<small>로그인 없이 누구나 읽는 공개 댓글입니다. 개인정보는 적지 마세요. 수정과 삭제는 작성한 브라우저에서만 가능하며, 사이트 데이터를 지우면 수정 권한이 사라집니다.</small>
+<div id="noteContent"></div><div role="status" id="noteStatus"></div>
+</dialog>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), mode=$('review'), inbox=$('inbox'), dialog=$('notes'), content=$('noteContent'), status=$('noteStatus');
+%%COMMENTS%%
+const blocks=[], byChapter=new Map();
+const clean=s=>s.replace(/\s+/g,' ').trim();
+let enabled=false, records=[], editor=null, original='', pending=false, loaded=false, reading=null;
+function el(parent,tag,text,cls){
+ const node=document.createElement(tag);
+ if(cls)node.className=cls;
+ node.textContent=text;parent.append(node);return node;
+}
+function button(parent,text,action,cls){
+ const b=el(parent,'button',text,cls);b.type='button';b.onclick=action;return b;
+}
+for(const chapter of document.querySelectorAll('#book .chapter')){
+ const label=chapter.querySelector('.cn').textContent+' · '+chapter.querySelector('h2').textContent;
+ const group=[];byChapter.set(chapter.id,group);
+ for(const node of chapter.querySelectorAll('.ch-h,.txt p,.txt h3,.txt li,.txt figure,.txt .scroll')){
+  if(node.parentElement.closest('[data-noteable]'))continue;
+  const text=clean(node.textContent).slice(0,2800);
+  if(!text)continue;
+  const item={node,chapter:chapter.id,label,text,index:group.length};
+  node.dataset.noteable='';blocks.push(item);group.push(item);
+  node.addEventListener('click',e=>{
+   if(e.target.closest('a,button')||(!enabled&&!node.classList.contains('hasNote')))return;
+   const sel=getSelection();
+   if(sel&&!sel.isCollapsed)return;
+   load().then(()=>showBlock(item));
+  });
+  node.addEventListener('keydown',e=>{
+   if(e.target===node&&['Enter',' '].includes(e.key)){e.preventDefault();showBlock(item)}
+  });
+ }
+}
+function attach(note){
+ const group=byChapter.get(note.chapter)||[];
+ if(group[note.index]?.text===note.quote)return group[note.index];
+ const matches=group.filter(b=>b.text===note.quote);
+ return matches.length===1?matches[0]:null;
+}
+function load(force=false){
+ if(reading)return reading;
+ if(loaded&&!force)return Promise.resolve();
+ reading=comments.read().then(items=>{
+  records=items.filter(n=>byChapter.has(n.chapter)).map(n=>({...n,block:attach(n),label:byChapter.get(n.chapter)[0].label}));
+  loaded=true;refresh();
+ }).catch(()=>{loaded=false;flash('댓글을 불러오지 못했습니다. 다시 시도해 주세요.')}).finally(()=>reading=null);
+ return reading;
+}
+function refresh(){
+ const marked=new Set(records.map(n=>n.block));
+ for(const b of blocks){
+  b.node.classList.toggle('hasNote',marked.has(b));
+  if(enabled||marked.has(b))b.node.tabIndex=0;else b.node.removeAttribute('tabindex');
+ }
+ inbox.textContent='댓글'+(records.length?' '+records.length:' 보기');
+}
+function toggle(on){
+ enabled=on;mode.setAttribute('aria-pressed',String(on));mode.textContent=on?'작성 종료':'댓글 쓰기';
+ document.body.classList.toggle('reviewing',on);$('reviewHint').hidden=!on;refresh();
+}
+function open(title){
+ $('noteTitle').textContent=title;content.replaceChildren();editor=null;original='';
+ status.textContent=loaded?'':'댓글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
+ if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+}
+function discard(){return !pending&&(!editor||editor.value===original||confirm('저장하지 않은 댓글을 버릴까요?'))}
+dialog.oncancel=e=>{if(!discard())e.preventDefault()};
+$('noteClose').onclick=()=>{if(discard())dialog.close()};
+async function update(key,value){
+ if(pending)return false;
+ pending=true;status.textContent='처리 중입니다…';
+ const buttons=dialog.querySelectorAll('button,textarea');
+ buttons.forEach(b=>b.disabled=true);
+ try{
+  const id=await comments.write(key,value);
+  records=records.filter(r=>r.key!==id);
+  if(value)records.unshift({...value,key:id,mine:true,block:attach(value)});
+  refresh();return true;
+ }catch(e){status.textContent=e.message;status.scrollIntoView({block:'nearest'});return false}
+ finally{pending=false;buttons.forEach(b=>b.disabled=false)}
+}
+function showBlock(item,edit=null){
+ open(edit?'댓글 수정':'공개 댓글 쓰기');
+ el(content,'p',item.label);el(content,'blockquote',item.text);
+ const form=el(content,'form','');
+ editor=el(form,'textarea','');editor.maxLength=1500;editor.placeholder='의견을 적어 주세요. 최대 1,500자';editor.setAttribute('aria-label','댓글 내용');
+ editor.value=original=edit?.body||'';
+ const row=el(form,'div','','actions');
+ const save=el(row,'button',edit?'수정 저장':'공개 등록','primary');save.type='submit';
+ button(row,'공개 댓글 보기',()=>{if(discard())list()});
+ form.onsubmit=async e=>{
+  e.preventDefault();const body=editor.value.trim();
+  if(!body){editor.focus();status.textContent='댓글을 입력해 주세요.';return}
+  const key=edit?.key;
+  if(await update(key,{chapter:item.chapter,label:item.label,index:item.index,quote:item.text,body,time:Date.now()})){
+   dialog.close();toggle(false);flash('공개 댓글을 저장했습니다.');
+  }
+ };
+ editor.onkeydown=e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&!e.isComposing){e.preventDefault();form.requestSubmit()}};
+ if(!edit)for(const n of records.filter(n=>n.block===item))entry(n,false);
+ editor.focus();
+}
+let timer;
+function flash(text){
+ const h=$('reviewHint');clearTimeout(timer);h.textContent=text;h.hidden=false;
+ timer=setTimeout(()=>{h.textContent='댓글을 남길 문단이나 그림을 누르세요.';h.hidden=!enabled},2700)
+}
+function entry(n,full){
+ const card=el(content,'section','');
+ el(card,'small',(n.mine?'내 댓글 · ':'익명 · ')+n.label+' · '+new Date(n.time).toLocaleDateString('ko-KR'));
+ if(full)el(card,'blockquote',n.quote);
+ el(card,'p',n.body);
+ if(!n.block)el(card,'small','원문이 달라져 저장 당시의 인용문만 표시합니다.');
+ const row=el(card,'div','','actions');
+ if(full&&n.block)button(row,'본문으로',()=>{
+  dialog.close();const b=n.block.node;b.scrollIntoView({block:'center'});b.classList.add('jumpNote');
+  setTimeout(()=>b.classList.remove('jumpNote'),2100);
+ });
+ if(!n.mine)return;
+ button(row,'수정',()=>{if(discard())showBlock(n.block||{...n,text:n.quote},n)});
+ button(row,'삭제',async()=>{if(discard()&&confirm('이 댓글을 삭제할까요?')&&await update(n.key,null))list()},'danger');
+}
+function exportText(){
+ const quote=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('[','&#91;');
+ return '# 대동강 물을 판 사람들 — 공개 댓글\n\n'+records.map(n=>'## '+n.label+'\n\n> '+quote(n.quote)+'\n\n'+quote(n.body)+'\n').join('\n');
+}
+function list(){
+ refresh();open('공개 댓글 · '+records.length);
+ if(!loaded){inbox.textContent='댓글 보기';button(content,'다시 불러오기',()=>load(true).then(list));return}
+ if(!records.length){
+  el(content,'p','아직 댓글이 없습니다. 상단의 ‘댓글 쓰기’를 누르고 문단, 삽화, 계산표를 선택하세요.');
+  button(content,'댓글 쓰기',()=>{dialog.close();toggle(true)},'primary');return
+ }
+ const row=el(content,'p','','actions');
+ button(row,'전체 복사',async()=>{
+  try{await navigator.clipboard.writeText(exportText());status.textContent='전체 댓글을 복사했습니다.'}
+  catch{status.textContent='복사할 수 없습니다. 파일로 내보내 주세요.'}
+  status.scrollIntoView({block:'nearest'});
+ });
+ button(row,'파일로 내보내기',()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportText()],{type:'text/markdown;charset=utf-8'}));
+  a.download='selling-the-river-comments.md';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),15000);
+ },'primary');
+ for(const n of records)entry(n,true);
+}
+mode.onclick=()=>{clearTimeout(timer);$('reviewHint').textContent='댓글을 남길 문단이나 그림을 누르세요.';toggle(!enabled)};
+inbox.onclick=async()=>{inbox.disabled=true;inbox.textContent='읽는 중';await load(true);inbox.disabled=false;list()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open&&enabled)toggle(false)});
+toggle(new URLSearchParams(location.search).has('review'));
+load();
+})();
+</script>
