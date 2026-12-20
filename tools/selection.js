@@ -84,6 +84,11 @@ function position(){
  const last=Array.from(rects).reverse().find(r=>r.bottom>52&&r.top<innerHeight&&r.width);
  if(!last){add.hidden=true;return}
  add.hidden=false;
+ add.classList.toggle('side',margin.wide());
+ if(margin.wide()){
+  const first=Array.from(rects).find(r=>r.bottom>52&&r.top<innerHeight&&r.width),{x,y}=margin.addAt(first);
+  add.style.left=x+'px';add.style.top=Math.max(58,y)+'px';return;
+ }
  const x=last.right+10, y=last.bottom+10;
  add.style.left=Math.max(8,Math.min(innerWidth-add.offsetWidth-8,x))+'px';
  add.style.top=Math.max(56,y+add.offsetHeight<innerHeight-8?y:last.top-add.offsetHeight-10)+'px';
@@ -99,7 +104,9 @@ add.onmousedown=e=>e.preventDefault();
 add.onclick=compose;
 document.addEventListener('selectionchange',()=>{
  if(document.activeElement===add&&!getSelection().rangeCount)return;
- chosen=selection();position();
+ chosen=selection();
+ if(chosen&&margin.wide())margin.activate(null);
+ position();
 });
 window.addEventListener('scroll',position,{passive:true,capture:true});
 window.addEventListener('resize',position);
@@ -111,7 +118,7 @@ document.addEventListener('keydown',e=>{
  }
 });
 $('book').addEventListener('click',e=>{
- if(!getSelection().isCollapsed||e.target.closest('img,a,button'))return;
+ if(margin.wide()||!getSelection().isCollapsed||e.target.closest('img,a,button'))return;
  for(const n of records){
   if(!n.block?.range||!e.target.closest('#'+n.chapter))continue;
   if([...n.block.range.getClientRects()].some(r=>e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)){
@@ -126,4 +133,5 @@ function refresh(){
   CSS.highlights.set('comments',marks);
  }
  inbox.textContent='댓글'+(records.length?' '+records.length:' 보기');
+ margin.render();
 }

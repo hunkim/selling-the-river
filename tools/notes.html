@@ -23,10 +23,57 @@ body:has(#notes[open]){overflow:hidden}
 #notes .danger{color:light-dark(#ac341d,#ffad98)}
 #notes [role=status]{color:var(--soft);font-size:14px}
 @media(max-width:540px){#bar{padding:0 6px;gap:4px}#bar button{padding:0 7px;min-width:34px;font-size:13px}#bar .t{font-size:12px}}
-@media print{#bar,#reviewHint,#addNote,#notes{display:none}}
+#addNote svg{display:none}
+#addNote[hidden]{display:none!important}
+#addNote.side{width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:light-dark(#0b57d0,#a8c7fa);box-shadow:0 1px 3px #3c40434d,0 4px 8px 3px #3c404326}
+#addNote.side:hover{background:light-dark(#eef3fd,#1f2a33)}
+#addNote.side svg{display:block}
+#addNote.side span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#book{position:relative}
+#rail{position:absolute;top:0;width:300px;font:14px/1.5 "Noto Sans KR",sans-serif;color:var(--ink);--blue:light-dark(#0b57d0,#a8c7fa);--on-blue:light-dark(#fff,#062e6f)}
+#rail[hidden]{display:none}
+@media(min-width:1180px){#book .chapter{margin-left:max(16px,calc(50% - 512px));margin-right:0}}
+.cc{position:absolute;left:0;width:100%;padding:12px 14px;border-radius:12px;background:light-dark(#f0f4f9,#1b2528);cursor:pointer;transition:top .18s,transform .18s,box-shadow .18s;overflow-wrap:anywhere;word-break:normal}
+.cc[hidden]{display:none}
+.cc:hover{background:light-dark(#e9eef6,#212d31)}
+.cc.on{z-index:2;cursor:auto;transform:translateX(-16px);background:var(--bg);box-shadow:0 1px 3px #3c40434d,0 4px 8px 3px #3c404326}
+.cc:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.cc .cm{position:relative}
+.cc .cm+.cm,.cc .count+.cm{margin-top:16px}
+.cc:not(.on) .cm~.cm{display:none}
+.cc .hd{display:flex;align-items:center;gap:10px}
+.cc .av{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:hsl(var(--h) 50% 42%);color:#fff;font-weight:600;font-size:14px}
+.cc .hd div{flex:1;display:flex;flex-direction:column;line-height:1.35}
+.cc .hd b{font-weight:600}
+.cc .hd small{color:var(--soft);font-size:12px}
+.cc .more{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--soft);font-size:18px;line-height:1;cursor:pointer}
+.cc .more:hover,.cc .more[aria-expanded=true]{background:light-dark(#0000000f,#ffffff1a)}
+.cc .bd{margin:8px 0 0;white-space:pre-wrap}
+.cc:not(.on) .bd{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.cc .count{margin-top:8px;color:var(--blue);font-size:13px;font-weight:600}
+.cc.on .count{display:none}
+.cc .reply{margin-top:12px}
+.cc:not(.on):not(.draft) .reply{display:none}
+.cc textarea{display:block;width:100%;min-height:40px;max-height:240px;padding:9px 14px;border:1px solid light-dark(#747775,#8e918f);border-radius:20px;background:var(--bg);color:inherit;font:inherit;resize:none;overflow:auto}
+.cc textarea:focus{outline:none;border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.cc .actions{display:none;justify-content:flex-end;gap:8px;margin-top:10px}
+.cc .typing .actions{display:flex}
+.cc .actions button{min-height:36px;padding:0 16px;border:0;border-radius:18px;background:none;color:var(--blue);font:600 14px/1 "Noto Sans KR",sans-serif;cursor:pointer}
+.cc .actions button:hover{background:light-dark(#0b57d014,#a8c7fa14)}
+.cc .actions .primary{background:var(--blue);color:var(--on-blue)}
+.cc .actions .primary:hover{background:var(--blue);box-shadow:0 1px 3px #0003}
+.cc .actions .primary:disabled{background:light-dark(#1f1f1f1f,#e3e3e31f);color:light-dark(#1f1f1f61,#e3e3e361);box-shadow:none;cursor:default}
+.cc .err{color:light-dark(#b3261e,#f2b8b5);font-size:13px;margin-top:6px}
+.cc .err:empty{display:none}
+.cc .note{display:block;margin-top:8px;color:var(--soft);font-size:12px;line-height:1.4}
+.cc .menu{position:absolute;right:0;top:36px;z-index:3;min-width:128px;padding:6px 0;border-radius:6px;background:var(--bg);box-shadow:0 2px 6px 2px #3c404326,0 1px 2px #3c40434d}
+.cc .menu button{display:block;width:100%;padding:9px 16px;border:0;background:none;color:inherit;text-align:start;font:14px "Noto Sans KR",sans-serif;cursor:pointer}
+.cc .menu button:hover,.cc .menu button:focus-visible{background:light-dark(#0000000f,#ffffff1a);outline:none}
+.cc .menu .danger{color:light-dark(#b3261e,#f2b8b5)}
+@media print{#bar,#reviewHint,#addNote,#notes,#rail{display:none}}
 </style>
 <div hidden id="reviewHint" role="status"></div>
-<button hidden type="button" id="addNote" aria-keyshortcuts="Control+Alt+M Meta+Alt+M">＋ 댓글 달기</button>
+<button hidden type="button" id="addNote" aria-keyshortcuts="Control+Alt+M Meta+Alt+M" title="댓글 추가 (Ctrl+Alt+M)"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 4c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4V4zm-2 13.17L18.83 16H4V4h16v13.17zM13 5h-2v4H7v2h4v4h2v-4h4V9h-4z"/></svg><span>＋ 댓글 달기</span></button>
 <dialog id="notes" aria-labelledby="noteTitle">
 <header><h2 id="noteTitle">공개 댓글</h2><button type="button" id="noteClose">닫기</button></header>
 <small>로그인 없이 누구나 읽는 공개 댓글입니다. 개인정보는 적지 마세요. 수정과 삭제는 작성한 브라우저에서만 가능하며, 사이트 데이터를 지우면 수정 권한이 사라집니다.</small>
@@ -66,20 +113,24 @@ function open(title){
 function discard(){return !pending&&(!editor||editor.value===original||confirm('저장하지 않은 댓글을 버릴까요?'))}
 dialog.oncancel=e=>{if(!discard())e.preventDefault()};
 $('noteClose').onclick=()=>{if(discard())dialog.close()};
-async function update(key,value){
+// host: the element whose controls lock while saving. say: where progress and errors go.
+async function update(key,value,host=dialog,say=text=>{status.textContent=text}){
  if(pending)return false;
- pending=true;status.textContent='처리 중입니다…';
- const buttons=dialog.querySelectorAll('button,textarea');
+ pending=true;say('처리 중입니다…');
+ const buttons=host.querySelectorAll('button,textarea');
  buttons.forEach(b=>b.disabled=true);
  try{
   const id=await comments.write(key,value);
   records=records.filter(r=>r.key!==id);
   if(value)records.unshift({...value,key:id,mine:true,block:attach(value)});
-  refresh();return true;
- }catch(e){status.textContent=e.message;status.scrollIntoView({block:'nearest'});return false}
+  say('');refresh();return true;
+ }catch(e){say(e.message);if(host===dialog)status.scrollIntoView({block:'nearest'});return false}
  finally{pending=false;buttons.forEach(b=>b.disabled=false)}
 }
 function showBlock(item,edit=null){
+ if(!edit&&margin.wide())margin.open(item);else dialogBlock(item,edit);
+}
+function dialogBlock(item,edit=null){
  open(edit?'댓글 수정':'공개 댓글 쓰기');
  el(content,'p',item.label);el(content,'blockquote',item.text);
  const form=el(content,'form','');
@@ -116,13 +167,14 @@ function entry(n,full){
   dialog.close();const r=n.block.range;
   const top=r.getBoundingClientRect().top;
   window.scrollBy({top:top-innerHeight/3,behavior:'instant'});
+  if(margin.wide()){margin.activate(margin.key(n));return}
   if(window.CSS?.highlights&&window.Highlight){
    const mark=new Highlight(r);mark.priority=1;CSS.highlights.set('current-note',mark);
    setTimeout(()=>{if(CSS.highlights.get('current-note')===mark)CSS.highlights.delete('current-note')},2200);
   }
  });
  if(!n.mine)return;
- button(row,'수정',()=>{if(discard())showBlock({...n,text:n.quote},n)});
+ button(row,'수정',()=>{if(discard())dialogBlock({...n,text:n.quote},n)});
  button(row,'삭제',async()=>{if(discard()&&confirm('이 댓글을 삭제할까요?')&&await update(n.key,null))list()},'danger');
 }
 function exportText(){
@@ -148,6 +200,7 @@ function list(){
  },'primary');
  for(const n of records)entry(n,true);
 }
+%%MARGIN%%
 inbox.onclick=async()=>{inbox.disabled=true;inbox.textContent='읽는 중';await load(true);inbox.disabled=false;list()};
 load();
 })();
