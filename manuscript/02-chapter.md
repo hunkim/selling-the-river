@@ -21,7 +21,7 @@
 <figure class="ledger"><small>계산 예시</small><strong>흩어진 면허를 잇는 값</strong>
 <div class="slips"><b>도시 두 곳에 따로 팔 때</b><span>각 10억 원</span><span>합계 20억 원</span></div>
 <div class="slips"><b>두 도시를 묶어 팔 때</b><span>인수 제안 25억 원</span><span class="left">차이 5억 원</span></div>
-<figcaption>인수자가 돈을 더 얹는 까닭은 두 도시를 오가는 손님을 한꺼번에 받을 수 있기 때문이다. 묶는 데 5억 원 넘게 들면 이 거래로 남는 돈은 없다.</figcaption></figure>
+<figcaption>인수자가 돈을 더 얹는 까닭은 두 도시를 오가는 손님을 한꺼번에 받을 수 있기 때문이다. 두 도시를 묶는 데 5억 원을 쓰면 따로 팔 때와 남는 돈이 같다. 그보다 더 들면 따로 파는 편이 낫다.</figcaption></figure>
 
 통신사가 면허를 사려고 낸 돈은 추첨에 당첨된 사람에게 돌아갔다. 면허를 발급한 미국 정부가 처음부터 통신사에 값을 부르게 했다면 그 돈은 국고로 들어갔을 것이다. 1993년 미국 의회는 연방통신위원회가 주파수 면허를 경매에 부칠 수 있도록 했다.
 

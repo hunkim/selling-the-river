@@ -6,7 +6,7 @@
 
 비행기 엔진이 고장 나면 항공사는 그날 띄울 비행기부터 걱정한다. 반면 수리할 때마다 부품값과 공임을 받는 정비 회사에는 새 일감이 생긴다. 두 회사가 모두 엔진이 오래도록 잘 돌기를 바라게 할 방법이 있을까?
 
-<figure class="scene"><img loading="lazy" decoding="async" width="768" height="512" src="images/12.webp" alt="항공기 터빈을 점검하는 정비사"><figcaption>비행 시간을 기준으로 정비료를 받으면 엔진이 멈춘 한 시간은 정비 회사에도 손실이다.</figcaption></figure>
+<figure class="scene"><img loading="lazy" decoding="async" width="768" height="512" src="images/12.webp" alt="항공기 터빈을 점검하는 정비사"><figcaption>비행기가 고장으로 공항에 묶인 동안에는 정비 회사도 비행 시간에 따른 요금을 받지 못한다.</figcaption></figure>
 
 ### 비행 시간으로 돈을 받다
 
@@ -18,7 +18,7 @@
 
 <figure class="ledger"><small>계산 예시</small><strong>비행 한 시간에 정비료 200달러를 받는 계약</strong>
 <div class="slips"><b>한 달에 300시간 비행</b><span>정비 비용 4만 달러</span><span>2만 달러가 남는다</span></div>
-<div class="slips"><b>고장으로 250시간만 비행</b><span>정비 비용 5만 달러</span><span class="left">남는 돈이 없다</span></div>
+<div class="slips"><b>고장으로 250시간만 비행</b><span>정비 비용 5만 달러</span><span class="left">정비료 5만 달러로 비용만 충당</span></div>
 <figcaption>수리할 일이 늘어난 달에 오히려 수입이 줄어든다. 센서로 고장 징후를 미리 읽어 내는 데 투자할 이유가 생긴다.</figcaption></figure>
 
 ### 비행 중에 엔진의 이상을 알아내는 기술
