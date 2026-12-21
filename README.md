@@ -1,8 +1,8 @@
 # 대동강 물을 판 사람들 · Selling the River
 
-**한나 지음**
+**한 나 지음**
 
-<a href="https://hunkim.github.io/selling-the-river/"><img src="images/cover.jpg" width="310" alt="대동강 물을 판 사람들 · 한나 지음"></a>
+<a href="https://hunkim.github.io/selling-the-river/"><img src="images/cover.jpg?v=2" width="310" alt="대동강 물을 판 사람들 · 한 나 지음"></a>
 
 **AI로 만드는 것이 싸졌다. 문제는 어떻게 팔 것인가이다.**<br>
 인류 5천 년의 신박한 비즈니스 모델에서 나만의 판매 방법을 찾아보자.
