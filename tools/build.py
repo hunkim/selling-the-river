@@ -1,3 +1,4 @@
+from pathlib import Path
 import re, sys, html, markdown
 import glob
 sys.dont_write_bytecode = True
@@ -44,6 +45,14 @@ for f in files:
         toc.append(('ch',cid,hm.group(1),hm.group(2)))
         head=f'<header class="ch-h"><p class="cn">{hm.group(1)}</p><h2>{html.escape(hm.group(2))}</h2></header>'
     md.reset(); h=md.convert(t)
+    if cid == 'ch-1' and Path('shorts/01/film.mp4').is_file():
+        player = """<figure id="short-01" style="text-align:center">
+<video controls playsinline preload="none" poster="shorts/01/poster.jpg"
+       style="width:min(100%,360px);aspect-ratio:9/16" aria-label="봉이 김선달 설화 각색">
+<source src="shorts/01/film.mp4" type="video/mp4">
+<a href="shorts/01/film.mp4">영상 다운로드</a></video>
+<figcaption>봉이 김선달 · 4천 냥에 산 대동강, 첫날 수입은?</figcaption></figure>"""
+        h = h.replace('<!-- graphic -->', player + '<!-- graphic -->', 1)
     if '<!-- graphic -->' in h:
         h=h.replace('<!-- graphic -->',graphic(int(f.split('/')[-1][:2])))
     h=h.replace('<table>','<div class="scroll"><table class="stack">').replace('</table>','</table></div>')
